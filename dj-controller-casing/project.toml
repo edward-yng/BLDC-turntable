@@ -1,0 +1,10 @@
+title = "DJ Controller Casing"
+default_file = "main.kcl"
+
+[settings.app]
+[settings.meta]
+id = "6a8f4495-0cb6-4aa1-bdd3-bcb1fef3cd62"
+
+[settings.modeling]
+[zookeeper."zoo.dev"]
+conversation_ids = [ "d0bc3883-d646-4212-93b1-c67c10dc3e7b" ]

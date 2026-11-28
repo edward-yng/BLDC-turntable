@@ -1,0 +1,29 @@
+// Play/pause plunger
+// Captive flanged cap that presses the internal tactile switch.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+plungerDiameter = 4.2mm
+flangeDiameter = 5.3mm
+flangeHeight = 1mm
+export plungerHeight = 8.7mm
+
+flangeProfile = sketch(on = XY) {
+  flange = circle(center = [var 0mm, var 0mm], start = [var 4.8mm, var 0mm])
+  coincident([flange.center, ORIGIN])
+  diameter(flange) == flangeDiameter
+  horizontal([flange.center, flange.start])
+}
+flangeBody = extrude(region(segments = [flangeProfile.flange]), length = flangeHeight)
+hide(flangeProfile)
+
+stemPlane = offsetPlane(XY, offset = flangeHeight - 0.2mm)
+stemProfile = sketch(on = stemPlane) {
+  stem = circle(center = [var 0mm, var 0mm], start = [var 2.9mm, var 0mm])
+  coincident([stem.center, ORIGIN])
+  diameter(stem) == plungerDiameter
+  horizontal([stem.center, stem.start])
+}
+stemBody = extrude(region(segments = [stemProfile.stem]), length = plungerHeight - flangeHeight + 0.2mm)
+hide(stemProfile)
+export playPausePlunger = union([flangeBody, stemBody])
+  |> appearance(color = "#D26242")

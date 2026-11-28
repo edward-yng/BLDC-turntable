@@ -1,0 +1,29 @@
+// DJ control layout
+// Shared control positions and mounting stack for the right-side view.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+// The play/pause and volume controls share the joystick centerline.
+export joystickY = 45mm
+export controlX = 19mm
+export controlCenterY = joystickY
+export controlSpacing = 24mm
+export playPauseX = controlX - controlSpacing / 2
+export volumeX = controlX + controlSpacing / 2
+export playPauseY = controlCenterY
+export volumeY = controlCenterY
+export playPauseOpeningSize = 4.6mm
+export trimpotShaftDiameter = 5mm
+export volumeShaftOpening = trimpotShaftDiameter + 0.6mm
+export carrierWidth = 20mm
+export carrierLength = controlSpacing + 20mm
+export controlSeatDepth = 7.5mm
+export carrierOverlap = 0.2mm
+export switchHousingSize = 6mm
+export switchHousingHeight = 5mm
+export trimpotHousingSize = 10.3mm
+export trimpotHousingHeight = 4.8mm
+// Measured with the trimpot installed; diameter is across the ribs.
+export trimpotShaftProjection = 10.5mm
+export volumeKnobPanelGap = 1mm
+export boardThickness = 1.6mm
+export switchActuatorHeight = 5.5mm

@@ -1,0 +1,36 @@
+// M2.5 flat-head rotor screw, simplified reference geometry (no helical threads).
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+import flatScrewHeadDiameter, wheelScrewSinkDiameter from "wheelCoupling.kcl"
+
+export wheelScrewLength = 4mm
+export wheelScrewHeadRecess = (wheelScrewSinkDiameter - flatScrewHeadDiameter) / 2
+headDiameter = flatScrewHeadDiameter
+threadMinorReference = 2mm
+headConeDepth = (headDiameter - threadMinorReference) / 2
+
+// The thread is shown at minor diameter so it clears the motor reference pilot bore.
+screwProfile = sketch(on = XZ) {
+  foot = line(start = [var 0mm, var -4mm], end = [var 1mm, var -4mm])
+  shank = line(start = [var 1mm, var -4mm], end = [var 1mm, var -1.5mm])
+  cone = line(start = [var 1mm, var -1.5mm], end = [var 2.5mm, var 0mm])
+  crown = line(start = [var 2.5mm, var 0mm], end = [var 0mm, var 0mm])
+  spine = line(start = [var 0mm, var 0mm], end = [var 0mm, var -4mm])
+  coincident([foot.end, shank.start])
+  coincident([shank.end, cone.start])
+  coincident([cone.end, crown.start])
+  coincident([crown.end, spine.start])
+  coincident([spine.end, foot.start])
+  coincident([crown.end, ORIGIN])
+  horizontal(foot)
+  vertical(shank)
+  horizontal(crown)
+  vertical(spine)
+  horizontalDistance([ORIGIN, crown.start]) == headDiameter / 2
+  horizontalDistance([ORIGIN, shank.start]) == threadMinorReference / 2
+  verticalDistance([ORIGIN, shank.end]) == -headConeDepth
+  verticalDistance([ORIGIN, foot.start]) == -wheelScrewLength
+}
+export wheelScrew = revolve(region(segments = [screwProfile.foot, screwProfile.shank], intersectionIndex = -1, direction = CCW), axis = Y)
+  |> appearance(color = "#4d535b")
+hide(screwProfile)

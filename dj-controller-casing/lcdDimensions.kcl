@@ -1,0 +1,11 @@
+// LCD interface dimensions
+// Shared by the printable lid and the separate LCD reference model.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+export lcdX = 9mm
+export lcdY = 51mm
+export lcdFaceInset = 1.25mm
+export lcdWidth = 53mm
+export lcdDepth = 20mm
+export lcdViewWidth = 36mm
+export lcdViewHeight = 10mm

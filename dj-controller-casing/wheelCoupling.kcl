@@ -1,0 +1,30 @@
+// Jog wheel coupling dimensions
+// Shared motor, case mount, and low-profile jog-wheel screw interface.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+export import motorOverallHeight from "caseDimensions.kcl"
+import motorPanelRecess from "caseDimensions.kcl"
+export rotorBoltCircleDiameter = 16mm
+export boltOffset = rotorBoltCircleDiameter / (2 * sqrt(2))
+export motorMountSquarePitch = 13.4mm
+export motorMountOffset = motorMountSquarePitch / 2
+export motorMountClearance = 2.8mm
+export motorMountBoreDepth = 3mm
+
+export wheelPanelGap = 1.5mm
+export wheelStandOff = motorPanelRecess + wheelPanelGap
+export rotorAdapterThickness = wheelStandOff
+export wheelMountRadius = 11mm
+export wheelScrewClearance = 2.8mm
+// Nominal reference diameters; verify actual Prime-Line head dimensions.
+export flatScrewHeadDiameter = 5mm
+export wheelScrewSinkDiameter = flatScrewHeadDiameter + 0.3mm
+export panScrewHeadDiameter = 5mm
+export panScrewHeadHeight = 2.1mm
+export panScrewLength = 5mm
+export panScrewSeatDiameter = panScrewHeadDiameter + 0.5mm
+// Preserve 2.5 mm floor thickness and leave 0.5 mm to the modeled bore bottom.
+export panScrewSeatDepth = 0.5mm
+export rotorCenterReliefDiameter = 9mm
+export rotorBoreReference = 2.05mm
+export rotorBoreDepth = 3mm

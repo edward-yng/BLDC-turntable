@@ -1,0 +1,391 @@
+// DJ controller lower housing
+// Electronics tray with snap catches, ports, and motor mounting holes.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+import caseWidth, caseDepth, caseHeight, wallThickness, motorX, motorY, caseCornerRadius from "caseDimensions.kcl"
+import motorMountOffset, motorMountClearance, panScrewSeatDiameter, panScrewSeatDepth from "wheelCoupling.kcl"
+import snapOffset, rearSnapOffset, snapWidth, catchTop, catchHeight from "snapDimensions.kcl"
+
+caseProfile = sketch(on = XY) {
+  bottom = line(start = [var -100mm, var -70mm], end = [var 100mm, var -70mm])
+  right = line(start = [var 100mm, var -70mm], end = [var 100mm, var 70mm])
+  top = line(start = [var 100mm, var 70mm], end = [var -100mm, var 70mm])
+  left = line(start = [var -100mm, var 70mm], end = [var -100mm, var -70mm])
+  coincident([bottom.end, right.start])
+  coincident([right.end, top.start])
+  coincident([top.end, left.start])
+  coincident([left.end, bottom.start])
+  horizontal(bottom)
+  vertical(right)
+  horizontal(top)
+  vertical(left)
+  horizontalDistance([ORIGIN, bottom.start]) == -caseWidth / 2
+  verticalDistance([ORIGIN, bottom.start]) == -caseDepth / 2
+  distance([bottom.start, bottom.end]) == caseWidth
+  distance([right.start, right.end]) == caseDepth
+}
+caseRegion = region(segments = [caseProfile.bottom, caseProfile.right], intersectionIndex = -1, direction = CCW)
+caseBlank = extrude(caseRegion, length = caseHeight)
+caseRounded = fillet(
+  caseBlank,
+  radius = caseCornerRadius,
+  edges = [
+    {
+      sideFaces = [
+        caseRegion.tags.bottom,
+        caseRegion.tags.right
+      ]
+    },
+    {
+      sideFaces = [
+        caseRegion.tags.right,
+        caseRegion.tags.top
+      ]
+    },
+    {
+      sideFaces = [
+        caseRegion.tags.top,
+        caseRegion.tags.left
+      ]
+    },
+    {
+      sideFaces = [
+        caseRegion.tags.left,
+        caseRegion.tags.bottom
+      ]
+    }
+  ],
+)
+innerWidth = caseWidth - (2 * wallThickness)
+innerDepth = caseDepth - (2 * wallThickness)
+innerProfile = sketch(on = offsetPlane(XY, offset = wallThickness)) {
+  bottom = line(start = [var -92mm, var -62mm], end = [var 92mm, var -62mm])
+  right = line(start = [var 92mm, var -62mm], end = [var 92mm, var 62mm])
+  top = line(start = [var 92mm, var 62mm], end = [var -92mm, var 62mm])
+  left = line(start = [var -92mm, var 62mm], end = [var -92mm, var -62mm])
+  coincident([bottom.end, right.start])
+  coincident([right.end, top.start])
+  coincident([top.end, left.start])
+  coincident([left.end, bottom.start])
+  horizontal(bottom)
+  vertical(right)
+  horizontal(top)
+  vertical(left)
+  horizontalDistance([ORIGIN, bottom.start]) == -innerWidth / 2
+  verticalDistance([ORIGIN, bottom.start]) == -innerDepth / 2
+  horizontalDistance([bottom.start, bottom.end]) == innerWidth
+  verticalDistance([right.start, right.end]) == innerDepth
+}
+innerRegion = region(
+  segments = [
+    innerProfile.bottom,
+    innerProfile.right
+  ],
+  intersectionIndex = -1,
+  direction = CCW,
+)
+innerBlank = extrude(innerRegion, length = caseHeight - wallThickness + 1mm)
+innerRounded = fillet(
+  innerBlank,
+  radius = caseCornerRadius - wallThickness,
+  edges = [
+    {
+      sideFaces = [
+        innerRegion.tags.bottom,
+        innerRegion.tags.right
+      ]
+    },
+    {
+      sideFaces = [
+        innerRegion.tags.right,
+        innerRegion.tags.top
+      ]
+    },
+    {
+      sideFaces = [
+        innerRegion.tags.top,
+        innerRegion.tags.left
+      ]
+    },
+    {
+      sideFaces = [
+        innerRegion.tags.left,
+        innerRegion.tags.bottom
+      ]
+    }
+  ],
+)
+caseShell = subtract(caseRounded, tools = [innerRounded])
+hide(innerProfile)
+hide(caseProfile)
+
+catchWidth = snapWidth + 1mm
+catchPlane = {
+  origin = [
+    -snapOffset - (catchWidth / 2),
+    -caseDepth / 2 - 1mm,
+    caseHeight - catchTop
+  ],
+  xAxis = [1, 0, 0],
+  yAxis = [0, 0, -1]
+}
+catchProfile = sketch(on = catchPlane) {
+  lip = line(start = [var 0mm, var 0mm], end = [var 11mm, var 0mm])
+  right = line(start = [var 11mm, var 0mm], end = [var 11mm, var 4mm])
+  toe = line(start = [var 11mm, var 4mm], end = [var 0mm, var 4mm])
+  left = line(start = [var 0mm, var 4mm], end = [var 0mm, var 0mm])
+  coincident([lip.end, right.start])
+  coincident([right.end, toe.start])
+  coincident([toe.end, left.start])
+  coincident([left.end, lip.start])
+  coincident([lip.start, ORIGIN])
+  horizontal(lip)
+  vertical(right)
+  horizontal(toe)
+  vertical(left)
+  distance([lip.start, lip.end]) == catchWidth
+  distance([right.start, right.end]) == catchHeight
+}
+catchSeed = extrude(region(segments = [catchProfile.lip, catchProfile.right], intersectionIndex = -1, direction = CCW), length = wallThickness + 2mm)
+hide(catchProfile)
+frontCatches = patternLinear3d(
+  catchSeed,
+  instances = 2,
+  distance = 2 * snapOffset,
+  axis = X,
+)
+leftCatchPair = patternCircular3d(
+  frontCatches[0],
+  instances = 2,
+  axis = Z,
+  center = [0mm, 0mm, 0mm],
+)
+rightCatchPair = patternCircular3d(
+  frontCatches[1],
+  instances = 2,
+  axis = Z,
+  center = [0mm, 0mm, 0mm],
+)
+rearLeftCatch = translate(rightCatchPair[1], x = snapOffset - rearSnapOffset, global = true)
+rearRightCatch = translate(leftCatchPair[1], x = rearSnapOffset - snapOffset, global = true)
+caseWithCatches = subtract(
+  caseShell,
+  tools = [
+    leftCatchPair[0],
+    rearRightCatch,
+    rightCatchPair[0],
+    rearLeftCatch
+  ],
+)
+
+headphoneOpeningDiameter = 8mm
+headphoneOpeningX = 77mm
+headphoneOpeningZ = 7.5mm
+portPlane = {
+  origin = [
+    headphoneOpeningX,
+    -caseDepth / 2 - 1mm,
+    headphoneOpeningZ
+  ],
+  xAxis = [1, 0, 0],
+  yAxis = [0, 0, -1]
+}
+portProfile = sketch(on = portPlane) {
+  opening = circle(center = [var 0mm, var 0mm], start = [var 4mm, var 0mm])
+  coincident([opening.center, ORIGIN])
+  diameter(opening) == headphoneOpeningDiameter
+  horizontal([opening.center, opening.start])
+}
+portTool = extrude(region(segments = [portProfile.opening]), length = wallThickness + 2mm)
+caseWithPort = subtract(caseWithCatches, tools = portTool)
+hide(portProfile)
+
+// Fruit Jam rotated clockwise: USB-C and HDMI face the right wall.
+usbPortY = -17.2mm
+usbPortZ = 6.5mm
+usbOpeningWidth = 13mm
+usbOpeningHeight = 6mm
+// Span the original USB-C and microSD clearances with one through-slot.
+microSdOffsetY = 13.97mm
+microSdOpeningWidth = 12.5mm
+sharedPortMinY = usbPortY - (usbOpeningWidth / 2)
+sharedPortMaxY = usbPortY + microSdOffsetY + microSdOpeningWidth / 2
+sharedPortWidth = sharedPortMaxY - sharedPortMinY
+usbPlane = {
+  origin = [
+    caseWidth / 2 + 1mm,
+    (sharedPortMinY + sharedPortMaxY) / 2,
+    usbPortZ
+  ],
+  xAxis = [0, -1, 0],
+  yAxis = [0, 0, 1]
+}
+usbProfile = sketch(on = usbPlane) {
+  bottom = line(start = [var -6.5mm, var -3mm], end = [var 6.5mm, var -3mm])
+  right = line(start = [var 6.5mm, var -3mm], end = [var 6.5mm, var 3mm])
+  top = line(start = [var 6.5mm, var 3mm], end = [var -6.5mm, var 3mm])
+  left = line(start = [var -6.5mm, var 3mm], end = [var -6.5mm, var -3mm])
+  coincident([bottom.end, right.start])
+  coincident([right.end, top.start])
+  coincident([top.end, left.start])
+  coincident([left.end, bottom.start])
+  horizontal(bottom)
+  vertical(right)
+  horizontal(top)
+  vertical(left)
+  horizontalDistance([ORIGIN, bottom.start]) == -sharedPortWidth / 2
+  verticalDistance([ORIGIN, bottom.start]) == -usbOpeningHeight / 2
+  horizontalDistance([bottom.start, bottom.end]) == sharedPortWidth
+  verticalDistance([right.start, right.end]) == usbOpeningHeight
+}
+usbTool = extrude(region(segments = [usbProfile.bottom, usbProfile.right], intersectionIndex = -1, direction = CCW), length = wallThickness + 2mm)
+hide(usbProfile)
+
+// Adafruit's board photo places video about 20.5 mm toward the headphone edge from USB-C.
+videoPortY = usbPortY - 20.5mm
+videoPortZ = 7.6mm
+videoOpeningWidth = 19mm
+videoOpeningHeight = 8mm
+videoPlane = {
+  origin = [
+    caseWidth / 2 + 1mm,
+    videoPortY,
+    videoPortZ
+  ],
+  xAxis = [0, -1, 0],
+  yAxis = [0, 0, 1]
+}
+videoProfile = sketch(on = videoPlane) {
+  bottom = line(start = [var -9.5mm, var -4mm], end = [var 9.5mm, var -4mm])
+  right = line(start = [var 9.5mm, var -4mm], end = [var 9.5mm, var 4mm])
+  top = line(start = [var 9.5mm, var 4mm], end = [var -9.5mm, var 4mm])
+  left = line(start = [var -9.5mm, var 4mm], end = [var -9.5mm, var -4mm])
+  coincident([bottom.end, right.start])
+  coincident([right.end, top.start])
+  coincident([top.end, left.start])
+  coincident([left.end, bottom.start])
+  horizontal(bottom)
+  vertical(right)
+  horizontal(top)
+  vertical(left)
+  horizontalDistance([ORIGIN, bottom.start]) == -videoOpeningWidth / 2
+  verticalDistance([ORIGIN, bottom.start]) == -videoOpeningHeight / 2
+  horizontalDistance([bottom.start, bottom.end]) == videoOpeningWidth
+  verticalDistance([right.start, right.end]) == videoOpeningHeight
+}
+videoTool = extrude(
+  region(
+    segments = [
+      videoProfile.bottom,
+      videoProfile.right
+    ],
+    intersectionIndex = -1,
+    direction = CCW,
+  ),
+  length = wallThickness + 2mm,
+)
+hide(videoProfile)
+
+caseWithIo = subtract(caseWithPort, tools = [usbTool, videoTool])
+
+// Single fastened support at the Fruit Jam's Wi-Fi-side corner mounting hole.
+fruitJamPortEdgeX = 90mm
+fruitJamMountInset = 3.81mm
+fruitJamMountX = fruitJamPortEdgeX - fruitJamMountInset
+fruitJamMountY = usbPortY + (42.926mm - fruitJamMountInset)
+fruitJamBossHeight = 1mm
+fruitJamBossDiameter = 5.5mm
+fruitJamPilotDiameter = 2.5mm
+fruitJamPilotDepth = 2.8mm
+fruitJamBossPlane = {
+  origin = [
+    fruitJamMountX,
+    fruitJamMountY,
+    wallThickness - 0.25mm
+  ],
+  xAxis = [1, 0, 0],
+  yAxis = [0, 1, 0]
+}
+fruitJamBossProfile = sketch(on = fruitJamBossPlane) {
+  perimeter = circle(center = [var 0mm, var 0mm], start = [var 2.75mm, var 0mm])
+  coincident([perimeter.center, ORIGIN])
+  horizontal([perimeter.center, perimeter.start])
+  diameter(perimeter) == fruitJamBossDiameter
+}
+fruitJamBoss = extrude(region(segments = [fruitJamBossProfile.perimeter]), length = fruitJamBossHeight + 0.25mm)
+caseWithBoss = union([caseWithIo, fruitJamBoss])
+hide(fruitJamBossProfile)
+
+fruitJamPilotPlane = {
+  origin = [
+    fruitJamMountX,
+    fruitJamMountY,
+    wallThickness + fruitJamBossHeight - fruitJamPilotDepth
+  ],
+  xAxis = [1, 0, 0],
+  yAxis = [0, 1, 0]
+}
+fruitJamPilotProfile = sketch(on = fruitJamPilotPlane) {
+  bore = circle(center = [var 0mm, var 0mm], start = [var 1.25mm, var 0mm])
+  coincident([bore.center, ORIGIN])
+  horizontal([bore.center, bore.start])
+  diameter(bore) == fruitJamPilotDiameter
+}
+fruitJamPilotTool = extrude(region(segments = [fruitJamPilotProfile.bore]), length = fruitJamPilotDepth + 1mm)
+hide(fruitJamPilotProfile)
+
+// Shallow counterbore gives the pan head a flat bearing seat.
+motorMountPlane = {
+  origin = [
+    motorX + motorMountOffset,
+    motorY + motorMountOffset,
+    -1mm
+  ],
+  xAxis = [1, 0, 0],
+  yAxis = [0, 0, 1]
+}
+motorMountProfile = sketch(on = motorMountPlane) {
+  bottom = line(start = [var 0mm, var 0mm], end = [var 2.75mm, var 0mm])
+  pocket = line(start = [var 2.75mm, var 0mm], end = [var 2.75mm, var 1.5mm])
+  shoulder = line(start = [var 2.75mm, var 1.5mm], end = [var 1.4mm, var 1.5mm])
+  wall = line(start = [var 1.4mm, var 1.5mm], end = [var 1.4mm, var 5mm])
+  top = line(start = [var 1.4mm, var 5mm], end = [var 0mm, var 5mm])
+  axis = line(start = [var 0mm, var 5mm], end = [var 0mm, var 0mm])
+  coincident([bottom.end, pocket.start])
+  coincident([pocket.end, shoulder.start])
+  coincident([shoulder.end, wall.start])
+  coincident([wall.end, top.start])
+  coincident([top.end, axis.start])
+  coincident([axis.end, bottom.start])
+  coincident([bottom.start, ORIGIN])
+  horizontal(bottom)
+  vertical(pocket)
+  horizontal(shoulder)
+  vertical(wall)
+  horizontal(top)
+  vertical(axis)
+  horizontalDistance([ORIGIN, bottom.end]) == panScrewSeatDiameter / 2
+  horizontalDistance([ORIGIN, shoulder.end]) == motorMountClearance / 2
+  verticalDistance([ORIGIN, shoulder.end]) == 1mm + panScrewSeatDepth
+  verticalDistance([ORIGIN, wall.end]) == wallThickness + 2mm
+}
+motorMountCutter = revolve(
+  region(
+    segments = [
+      motorMountProfile.bottom,
+      motorMountProfile.pocket
+    ],
+    intersectionIndex = -1,
+    direction = CCW,
+  ),
+  axis = Y,
+)
+motorMountTools = patternCircular3d(
+  motorMountCutter,
+  instances = 4,
+  axis = Z,
+  center = [motorX, motorY, 0mm],
+)
+caseWithMotorMounts = subtract(caseWithBoss, tools = motorMountTools)
+export caseBody = subtract(caseWithMotorMounts, tools = fruitJamPilotTool)
+hide(motorMountProfile)

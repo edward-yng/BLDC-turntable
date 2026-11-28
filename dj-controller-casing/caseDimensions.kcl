@@ -1,0 +1,16 @@
+// DJ controller enclosure dimensions
+// Shared housing and lid dimensions in millimeters.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+export caseWidth = 190mm
+export caseDepth = 130mm
+export wallThickness = 3mm
+export lidThickness = 3mm
+export motorOverallHeight = 30mm
+export motorPanelRecess = 1.5mm
+export caseHeight = wallThickness + motorOverallHeight - lidThickness + motorPanelRecess
+export caseCornerRadius = 6mm
+export motorX = -42.5mm
+export motorY = 0mm
+export bossX = caseWidth / 2 - 7mm
+export bossY = caseDepth / 2 - 7mm

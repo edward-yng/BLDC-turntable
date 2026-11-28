@@ -1,0 +1,141 @@
+// DJ controller fit check
+// Reference envelopes only; not actual electronics or battery geometry.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+import caseBody from "caseBase.kcl"
+import wallThickness, motorX, motorY from "caseDimensions.kcl"
+import motorEnvelope as localMotorEnvelope, hubEnvelope as localHubEnvelope from "motorReference.kcl"
+
+batteryLength = 70mm
+batteryWidth = 60mm
+batteryHeight = 20mm
+fruitJamLength = 86mm
+fruitJamWidth = 54mm
+fruitJamHeight = 20mm
+driverLength = 24mm
+driverWidth = 25mm
+driverAssumedHeight = 25mm
+motorBaseZ = wallThickness
+
+batteryPlane = {
+  origin = [35mm, -9mm, 3mm],
+  xAxis = [0, 1, 0],
+  yAxis = [-1, 0, 0]
+}
+batterySketch = sketch(on = batteryPlane) {
+  bottom = line(start = [var 0mm, var 0mm], end = [var 70mm, var 0mm])
+  right = line(start = [var 70mm, var 0mm], end = [var 70mm, var 60mm])
+  top = line(start = [var 70mm, var 60mm], end = [var 0mm, var 60mm])
+  left = line(start = [var 0mm, var 60mm], end = [var 0mm, var 0mm])
+  coincident([bottom.end, right.start])
+  coincident([right.end, top.start])
+  coincident([top.end, left.start])
+  coincident([left.end, bottom.start])
+  coincident([bottom.start, ORIGIN])
+  horizontal(bottom)
+  vertical(right)
+  horizontal(top)
+  vertical(left)
+  distance([bottom.start, bottom.end]) == batteryLength
+  distance([right.start, right.end]) == batteryWidth
+}
+batteryEnvelope = extrude(
+  region(
+    segments = [
+      batterySketch.bottom,
+      batterySketch.right
+    ],
+    intersectionIndex = -1,
+    direction = CCW,
+  ),
+  length = batteryHeight,
+)
+  |> appearance(color = "#dd9b42")
+hide(batterySketch)
+
+fruitJamPlane = {
+  origin = [90mm, -60mm, 3mm],
+  xAxis = [0, 1, 0],
+  yAxis = [-1, 0, 0]
+}
+fruitJamSketch = sketch(on = fruitJamPlane) {
+  bottom = line(start = [var 0mm, var 0mm], end = [var 86mm, var 0mm])
+  right = line(start = [var 86mm, var 0mm], end = [var 86mm, var 54mm])
+  top = line(start = [var 86mm, var 54mm], end = [var 0mm, var 54mm])
+  left = line(start = [var 0mm, var 54mm], end = [var 0mm, var 0mm])
+  coincident([bottom.end, right.start])
+  coincident([right.end, top.start])
+  coincident([top.end, left.start])
+  coincident([left.end, bottom.start])
+  coincident([bottom.start, ORIGIN])
+  horizontal(bottom)
+  vertical(right)
+  horizontal(top)
+  vertical(left)
+  distance([bottom.start, bottom.end]) == fruitJamLength
+  distance([right.start, right.end]) == fruitJamWidth
+}
+fruitJamEnvelope = extrude(
+  region(
+    segments = [
+      fruitJamSketch.bottom,
+      fruitJamSketch.right
+    ],
+    intersectionIndex = -1,
+    direction = CCW,
+  ),
+  length = fruitJamHeight,
+)
+  |> appearance(color = "#59aa69")
+hide(fruitJamSketch)
+
+driverPlane = {
+  origin = [-76mm, 28mm, 3mm],
+  xAxis = [1, 0, 0],
+  yAxis = [0, 1, 0]
+}
+driverSketch = sketch(on = driverPlane) {
+  bottom = line(start = [var 0mm, var 0mm], end = [var 24mm, var 0mm])
+  right = line(start = [var 24mm, var 0mm], end = [var 24mm, var 25mm])
+  top = line(start = [var 24mm, var 25mm], end = [var 0mm, var 25mm])
+  left = line(start = [var 0mm, var 25mm], end = [var 0mm, var 0mm])
+  coincident([bottom.end, right.start])
+  coincident([right.end, top.start])
+  coincident([top.end, left.start])
+  coincident([left.end, bottom.start])
+  coincident([bottom.start, ORIGIN])
+  horizontal(bottom)
+  vertical(right)
+  horizontal(top)
+  vertical(left)
+  distance([bottom.start, bottom.end]) == driverLength
+  distance([right.start, right.end]) == driverWidth
+}
+driverEnvelope = extrude(
+  region(
+    segments = [
+      driverSketch.bottom,
+      driverSketch.right
+    ],
+    intersectionIndex = -1,
+    direction = CCW,
+  ),
+  length = driverAssumedHeight,
+)
+  |> appearance(color = "#4b86c8")
+hide(driverSketch)
+
+export motorEnvelope = translate(
+  localMotorEnvelope,
+  x = motorX,
+  y = motorY,
+  z = motorBaseZ,
+  global = true,
+)
+export hubEnvelope = translate(
+  localHubEnvelope,
+  x = motorX,
+  y = motorY,
+  z = motorBaseZ,
+  global = true,
+)

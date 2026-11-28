@@ -1,0 +1,52 @@
+// Compact HD44780-compatible LCD reference
+// MACLIGHT MLC162Y-8 envelope; display face is the local Z datum.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+import lcdWidth, lcdDepth, lcdViewWidth, lcdViewHeight from "lcdDimensions.kcl"
+
+lcdHeight = 8.4mm
+faceLayer = 0.2mm
+
+bodyProfile = sketch(on = offsetPlane(XY, offset = -lcdHeight)) {
+  front = line(start = [var -26.5mm, var -10mm], end = [var 26.5mm, var -10mm])
+  right = line(start = [var 26.5mm, var -10mm], end = [var 26.5mm, var 10mm])
+  back = line(start = [var 26.5mm, var 10mm], end = [var -26.5mm, var 10mm])
+  left = line(start = [var -26.5mm, var 10mm], end = [var -26.5mm, var -10mm])
+  coincident([front.end, right.start])
+  coincident([right.end, back.start])
+  coincident([back.end, left.start])
+  coincident([left.end, front.start])
+  horizontal(front)
+  vertical(right)
+  horizontal(back)
+  vertical(left)
+  horizontalDistance([ORIGIN, front.start]) == -lcdWidth / 2
+  verticalDistance([ORIGIN, front.start]) == -lcdDepth / 2
+  distance([front.start, front.end]) == lcdWidth
+  distance([right.start, right.end]) == lcdDepth
+}
+export lcdBody = extrude(region(segments = [bodyProfile.front, bodyProfile.right], intersectionIndex = -1, direction = CCW), length = lcdHeight - faceLayer)
+  |> appearance(color = "#254238")
+hide(bodyProfile)
+
+faceProfile = sketch(on = offsetPlane(XY, offset = -faceLayer)) {
+  front = line(start = [var -18mm, var -5mm], end = [var 18mm, var -5mm])
+  right = line(start = [var 18mm, var -5mm], end = [var 18mm, var 5mm])
+  back = line(start = [var 18mm, var 5mm], end = [var -18mm, var 5mm])
+  left = line(start = [var -18mm, var 5mm], end = [var -18mm, var -5mm])
+  coincident([front.end, right.start])
+  coincident([right.end, back.start])
+  coincident([back.end, left.start])
+  coincident([left.end, front.start])
+  horizontal(front)
+  vertical(right)
+  horizontal(back)
+  vertical(left)
+  horizontalDistance([ORIGIN, front.start]) == -lcdViewWidth / 2
+  verticalDistance([ORIGIN, front.start]) == -lcdViewHeight / 2
+  distance([front.start, front.end]) == lcdViewWidth
+  distance([right.start, right.end]) == lcdViewHeight
+}
+export lcdFace = extrude(region(segments = [faceProfile.front, faceProfile.right], intersectionIndex = -1, direction = CCW), length = faceLayer)
+  |> appearance(color = "#a5b94e")
+hide(faceProfile)

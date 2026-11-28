@@ -1,0 +1,80 @@
+// Integral control pockets
+// Split press-fit sockets with open wire paths for the switch and trimpot.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+import controlSpacing, controlSeatDepth, carrierOverlap, switchHousingSize, switchHousingHeight, trimpotHousingSize, trimpotHousingHeight from "controlDimensions.kcl"
+
+wall = 1.8mm
+grip = 0.12mm
+sideClearance = 0.4mm
+
+fn rectangularPrism(plane, width, depth, height) {
+  perimeter = sketch(on = plane) {
+    front = line(start = [var -4mm, var -4mm], end = [var 4mm, var -4mm])
+    right = line(start = [var 4mm, var -4mm], end = [var 4mm, var 4mm])
+    back = line(start = [var 4mm, var 4mm], end = [var -4mm, var 4mm])
+    left = line(start = [var -4mm, var 4mm], end = [var -4mm, var -4mm])
+    coincident([front.end, right.start])
+    coincident([right.end, back.start])
+    coincident([back.end, left.start])
+    coincident([left.end, front.start])
+    horizontal(front)
+    vertical(right)
+    horizontal(back)
+    vertical(left)
+    horizontalDistance([ORIGIN, front.start]) == -width / 2
+    verticalDistance([ORIGIN, front.start]) == -depth / 2
+    distance([front.start, front.end]) == width
+    distance([right.start, right.end]) == depth
+  }
+  result = extrude(region(segments = [perimeter.front, perimeter.right], intersectionIndex = -1, direction = CCW), length = height)
+  hide(perimeter)
+  return result
+}
+
+fn splitPocket(centerY, size, housingHeight, wireWidth) {
+  // Body starts flush with the socket entry. The pocket roof stops insertion.
+  pocketOrigin = {
+    origin = [0mm, centerY, -controlSeatDepth],
+    xAxis = [1, 0, 0],
+    yAxis = [0, 1, 0]
+  }
+  cutOrigin = {
+    origin = [0mm, centerY, -controlSeatDepth - 1mm],
+    xAxis = [1, 0, 0],
+    yAxis = [0, 1, 0]
+  }
+  blank = rectangularPrism(
+    plane = pocketOrigin,
+    width = size + sideClearance + 2 * wall,
+    depth = size + 2 * wall,
+    height = controlSeatDepth + carrierOverlap,
+  )
+  cavity = rectangularPrism(
+    plane = cutOrigin,
+    width = size + sideClearance,
+    depth = size - grip,
+    height = housingHeight + 1mm,
+  )
+  wireSlot = rectangularPrism(
+    plane = cutOrigin,
+    width = size + 2 * wall + 2mm,
+    depth = wireWidth,
+    height = housingHeight + 0.6mm,
+  )
+  openPocket = subtract(blank, tools = cavity)
+  return subtract(openPocket, tools = wireSlot)
+}
+
+export switchPocket = splitPocket(
+  centerY = -controlSpacing / 2,
+  size = switchHousingSize,
+  housingHeight = switchHousingHeight,
+  wireWidth = 3.5mm,
+)
+export volumePocket = splitPocket(
+  centerY = controlSpacing / 2,
+  size = trimpotHousingSize,
+  housingHeight = trimpotHousingHeight,
+  wireWidth = 5mm,
+)

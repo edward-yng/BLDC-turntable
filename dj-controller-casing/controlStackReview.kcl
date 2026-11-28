@@ -1,0 +1,47 @@
+// Control stack review
+// Exploded detail for checking the under-lid interfaces.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+import topPanel from "topPanel.kcl"
+import playPausePlunger from "playPausePlunger.kcl"
+import switchHousing, switchCap from "tactileSwitch.kcl"
+import trimpotHousing, trimpotShaft from "volumeTrimpot.kcl"
+import playPauseX, volumeX, playPauseY, volumeY, controlSeatDepth, switchActuatorHeight from "controlDimensions.kcl"
+
+lid = topPanel
+controlBase = -controlSeatDepth
+switchBody = translate(
+  switchHousing,
+  x = playPauseX,
+  y = playPauseY,
+  z = controlBase - 22mm,
+  global = true,
+)
+switchButton = translate(
+  switchCap,
+  x = playPauseX,
+  y = playPauseY,
+  z = controlBase - 22mm,
+  global = true,
+)
+plunger = translate(
+  playPausePlunger,
+  x = playPauseX,
+  y = playPauseY,
+  z = controlBase + switchActuatorHeight - 12mm,
+  global = true,
+)
+potBody = translate(
+  trimpotHousing,
+  x = volumeX,
+  y = volumeY,
+  z = controlBase - 22mm,
+  global = true,
+)
+potShaft = translate(
+  trimpotShaft,
+  x = volumeX,
+  y = volumeY,
+  z = controlBase - 22mm,
+  global = true,
+)

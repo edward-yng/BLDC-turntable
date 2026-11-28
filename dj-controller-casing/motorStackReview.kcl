@@ -1,0 +1,41 @@
+// Motor and wheel stack review
+// Exploded rotor, adapter, wheel, and screws for inspection only.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+import motorOverallHeight, boltOffset, wheelStandOff, wheelMountRadius from "wheelCoupling.kcl"
+import motorEnvelope, hubEnvelope from "motorReference.kcl"
+import jogWheel, wheelThickness from "jogWheel.kcl"
+import rotorAdapter from "rotorAdapter.kcl"
+import wheelScrew, wheelScrewHeadRecess from "wheelScrew.kcl"
+
+motorBody = motorEnvelope
+motorLower = hubEnvelope
+adapter = translate(rotorAdapter, z = motorOverallHeight + 7mm, global = true)
+wheel = translate(jogWheel, z = motorOverallHeight + 22mm, global = true)
+motorScrewBlank = clone(wheelScrew)
+screwSeed = translate(
+  wheelScrew,
+  x = wheelMountRadius,
+  y = 0mm,
+  z = motorOverallHeight + wheelStandOff + wheelThickness - wheelScrewHeadRecess + 30mm,
+  global = true,
+)
+motorScrewSeed = translate(
+  motorScrewBlank,
+  x = boltOffset,
+  y = boltOffset,
+  z = motorOverallHeight + wheelStandOff + 16mm,
+  global = true,
+)
+motorScrews = patternCircular3d(
+  motorScrewSeed,
+  instances = 4,
+  axis = Z,
+  center = [0mm, 0mm, 0mm],
+)
+screws = patternCircular3d(
+  screwSeed,
+  instances = 4,
+  axis = Z,
+  center = [0mm, 0mm, 0mm],
+)

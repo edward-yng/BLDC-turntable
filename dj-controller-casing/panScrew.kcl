@@ -1,0 +1,39 @@
+// M2.5 × 5 pan-head reference; z = 0 is the under-head bearing face.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+import panScrewHeadDiameter, panScrewHeadHeight, panScrewLength from "wheelCoupling.kcl"
+
+// Simplified head and minor-diameter shank; drive recess and threads omitted.
+panProfile = sketch(on = XZ) {
+  bearing = line(start = [var 1mm, var 0mm], end = [var 2.5mm, var 0mm])
+  skirt = line(start = [var 2.5mm, var 0mm], end = [var 2.5mm, var -0.8mm])
+  bevel = line(start = [var 2.5mm, var -0.8mm], end = [var 1.7mm, var -2.1mm])
+  crown = line(start = [var 1.7mm, var -2.1mm], end = [var 0mm, var -2.1mm])
+  axis = line(start = [var 0mm, var -2.1mm], end = [var 0mm, var 5mm])
+  tip = line(start = [var 0mm, var 5mm], end = [var 1mm, var 5mm])
+  shank = line(start = [var 1mm, var 5mm], end = [var 1mm, var 0mm])
+  coincident([bearing.end, skirt.start])
+  coincident([skirt.end, bevel.start])
+  coincident([bevel.end, crown.start])
+  coincident([crown.end, axis.start])
+  coincident([axis.end, tip.start])
+  coincident([tip.end, shank.start])
+  coincident([shank.end, bearing.start])
+  horizontal(bearing)
+  vertical(skirt)
+  horizontal(crown)
+  vertical(axis)
+  horizontal(tip)
+  vertical(shank)
+  horizontalDistance([ORIGIN, axis.start]) == 0mm
+  verticalDistance([ORIGIN, bearing.start]) == 0mm
+  horizontalDistance([ORIGIN, bearing.start]) == 1mm
+  horizontalDistance([ORIGIN, bearing.end]) == panScrewHeadDiameter / 2
+  horizontalDistance([ORIGIN, crown.start]) == panScrewHeadDiameter / 2 - 0.8mm
+  verticalDistance([ORIGIN, skirt.end]) == -0.8mm
+  verticalDistance([ORIGIN, crown.end]) == -panScrewHeadHeight
+  verticalDistance([ORIGIN, tip.start]) == panScrewLength
+}
+export panScrew = revolve(region(segments = [panProfile.axis, panProfile.crown], intersectionIndex = -1, direction = CCW), axis = Y)
+  |> appearance(color = "#4d535b")
+hide(panProfile)

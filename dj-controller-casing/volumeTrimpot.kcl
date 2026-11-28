@@ -1,0 +1,29 @@
+// Piher PT-10 volume trimmer
+// V05 body and Fig. 3 shaft envelope; terminals and insertion tip omitted.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+import trimpotHousingSize, trimpotHousingHeight, trimpotShaftDiameter, trimpotShaftProjection, controlSeatDepth from "controlDimensions.kcl"
+import lidThickness from "caseDimensions.kcl"
+
+// Smooth envelope of the installed ribbed shaft; rib geometry is unspecified.
+trimpotShaftHeight = controlSeatDepth + lidThickness - trimpotHousingHeight + trimpotShaftProjection
+
+housingProfile = sketch(on = XY) {
+  rim = circle(center = [var 0mm, var 0mm], start = [var 5.15mm, var 0mm])
+  coincident([rim.center, ORIGIN])
+  horizontal([rim.center, rim.start])
+  diameter(rim) == trimpotHousingSize
+}
+export trimpotHousing = extrude(region(segments = [housingProfile.rim]), length = trimpotHousingHeight)
+  |> appearance(color = "#286C9A")
+hide(housingProfile)
+
+shaftProfile = sketch(on = offsetPlane(XY, offset = trimpotHousingHeight)) {
+  shaft = circle(center = [var 0mm, var 0mm], start = [var 2.5mm, var 0mm])
+  coincident([shaft.center, ORIGIN])
+  horizontal([shaft.center, shaft.start])
+  diameter(shaft) == trimpotShaftDiameter
+}
+export trimpotShaft = extrude(region(segments = [shaftProfile.shaft]), length = trimpotShaftHeight)
+  |> appearance(color = "#DED9C9")
+hide(shaftProfile)
