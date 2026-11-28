@@ -1,0 +1,9 @@
+// Lid snap interface
+// Shared catch and cantilever placement dimensions.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+export snapOffset = 22mm
+export rearSnapOffset = 43mm
+export snapWidth = 12mm
+export catchTop = 12.7mm
+export catchHeight = 5mm

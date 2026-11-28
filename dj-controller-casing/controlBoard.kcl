@@ -1,0 +1,27 @@
+// Control circuit board envelope
+// Cut-to-size perfboard blank; align and drill to suit the actual kit leads.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+import carrierWidth, carrierLength, boardThickness from "controlDimensions.kcl"
+
+boardProfile = sketch(on = XY) {
+  front = line(start = [var -10mm, var -22mm], end = [var 10mm, var -22mm])
+  right = line(start = [var 10mm, var -22mm], end = [var 10mm, var 22mm])
+  back = line(start = [var 10mm, var 22mm], end = [var -10mm, var 22mm])
+  left = line(start = [var -10mm, var 22mm], end = [var -10mm, var -22mm])
+  coincident([front.end, right.start])
+  coincident([right.end, back.start])
+  coincident([back.end, left.start])
+  coincident([left.end, front.start])
+  horizontal(front)
+  vertical(right)
+  horizontal(back)
+  vertical(left)
+  horizontalDistance([ORIGIN, front.start]) == -carrierWidth / 2
+  verticalDistance([ORIGIN, front.start]) == -carrierLength / 2
+  distance([front.start, front.end]) == carrierWidth
+  distance([right.start, right.end]) == carrierLength
+}
+export controlBoard = extrude(region(segments = [boardProfile.front, boardProfile.right], intersectionIndex = -1, direction = CCW), length = boardThickness)
+  |> appearance(color = "#2C8559")
+hide(boardProfile)

@@ -1,0 +1,33 @@
+// Volume grip knob
+// Separate push-on knob with a blind socket for the kit adjustment shaft.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+import trimpotShaftDiameter, trimpotShaftProjection, volumeKnobPanelGap from "controlDimensions.kcl"
+
+knobDiameter = 22mm
+socketRoofThickness = 2mm
+// The shaft tip seats against the blind end to set the panel gap.
+socketDepth = trimpotShaftProjection - volumeKnobPanelGap
+export knobHeight = socketDepth + socketRoofThickness
+socketDiameter = trimpotShaftDiameter - 0.08mm
+
+knobProfile = sketch(on = XY) {
+  rim = circle(center = [var 0mm, var 0mm], start = [var 11mm, var 0mm])
+  coincident([rim.center, ORIGIN])
+  horizontal([rim.center, rim.start])
+  diameter(rim) == knobDiameter
+}
+knobBlank = extrude(region(segments = [knobProfile.rim]), length = knobHeight)
+hide(knobProfile)
+
+socketPlane = offsetPlane(XY, offset = -1mm)
+socketProfile = sketch(on = socketPlane) {
+  bore = circle(center = [var 0mm, var 0mm], start = [var 2.46mm, var 0mm])
+  coincident([bore.center, ORIGIN])
+  horizontal([bore.center, bore.start])
+  diameter(bore) == socketDiameter
+}
+socketTool = extrude(region(segments = [socketProfile.bore]), length = 1mm + socketDepth)
+hide(socketProfile)
+export volumeGripKnob = subtract(knobBlank, tools = socketTool)
+  |> appearance(color = "#333A48")

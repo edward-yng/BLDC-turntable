@@ -1,0 +1,53 @@
+// Lid snap geometry
+// Shared catch location and one ramped cantilever profile.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+import caseDepth, wallThickness from "caseDimensions.kcl"
+
+import snapOffset, snapWidth from "snapDimensions.kcl"
+
+export insideFront = -caseDepth / 2 + wallThickness
+armGap = 0.35mm
+armThickness = 1.6mm
+hookReach = 1.6mm
+hookDepth = 13mm
+rampHeight = 4.2mm
+rootOverlap = 0.4mm
+
+snapPlane = {
+  origin = [
+    -snapOffset - (snapWidth / 2),
+    insideFront,
+    0mm
+  ],
+  xAxis = [0, 1, 0],
+  yAxis = [0, 0, 1]
+}
+snapProfile = sketch(on = snapPlane) {
+  root = line(start = [var 0.35mm, var 0.4mm], end = [var 1.95mm, var 0.4mm])
+  spine = line(start = [var 1.95mm, var 0.4mm], end = [var 1.95mm, var -17.2mm])
+  toe = line(start = [var 1.95mm, var -17.2mm], end = [var 0.35mm, var -17.2mm])
+  ramp = line(start = [var 0.35mm, var -17.2mm], end = [var -1.25mm, var -13mm])
+  shoulder = line(start = [var -1.25mm, var -13mm], end = [var 0.35mm, var -13mm])
+  face = line(start = [var 0.35mm, var -13mm], end = [var 0.35mm, var 0.4mm])
+  coincident([root.end, spine.start])
+  coincident([spine.end, toe.start])
+  coincident([toe.end, ramp.start])
+  coincident([ramp.end, shoulder.start])
+  coincident([shoulder.end, face.start])
+  coincident([face.end, root.start])
+  horizontal(root)
+  vertical(spine)
+  horizontal(toe)
+  horizontal(shoulder)
+  vertical(face)
+  horizontalDistance([ORIGIN, root.start]) == armGap
+  verticalDistance([ORIGIN, root.start]) == rootOverlap
+  distance([root.start, root.end]) == armThickness
+  distance([toe.start, toe.end]) == armThickness
+  distance([shoulder.start, shoulder.end]) == hookReach
+  verticalDistance([ORIGIN, shoulder.end]) == -hookDepth
+  verticalDistance([ORIGIN, toe.end]) == -hookDepth - rampHeight
+}
+export snapSeed = extrude(region(segments = [snapProfile.root, snapProfile.spine], intersectionIndex = -1, direction = CW), length = snapWidth)
+hide(snapProfile)

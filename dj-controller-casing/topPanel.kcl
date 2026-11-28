@@ -1,0 +1,260 @@
+// DJ controller top panel
+// Motor interface, snap tabs, and right-side control openings.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+import caseWidth, caseDepth, lidThickness, motorX, motorY, caseCornerRadius from "caseDimensions.kcl"
+import playPauseX, volumeX, controlSpacing, controlSeatDepth, playPauseY, volumeY, playPauseOpeningSize, volumeShaftOpening, joystickY from "controlDimensions.kcl"
+import switchPocket, volumePocket from "controlCarrier.kcl"
+import snapSeed from "lidSnap.kcl"
+import snapOffset, rearSnapOffset from "snapDimensions.kcl"
+import oledX, oledY, oledHeaderOffsetY, oledSlotWidth, oledSlotDepth from "oledDimensions.kcl"
+
+panelWidth = caseWidth
+panelDepth = caseDepth
+panelThickness = lidThickness
+motorOpeningDiameter = 36mm
+// Provisional joystick cap/sweep opening; confirm against the physical module.
+joystickX = 64mm
+joystickOpeningDiameter = 28mm
+
+panelProfile = sketch(on = XY) {
+  bottom = line(start = [var -100mm, var -70mm], end = [var 100mm, var -70mm])
+  right = line(start = [var 100mm, var -70mm], end = [var 100mm, var 70mm])
+  top = line(start = [var 100mm, var 70mm], end = [var -100mm, var 70mm])
+  left = line(start = [var -100mm, var 70mm], end = [var -100mm, var -70mm])
+  coincident([bottom.end, right.start])
+  coincident([right.end, top.start])
+  coincident([top.end, left.start])
+  coincident([left.end, bottom.start])
+  horizontal(bottom)
+  vertical(right)
+  horizontal(top)
+  vertical(left)
+  horizontalDistance([ORIGIN, bottom.start]) == -panelWidth / 2
+  verticalDistance([ORIGIN, bottom.start]) == -panelDepth / 2
+  distance([bottom.start, bottom.end]) == panelWidth
+  distance([right.start, right.end]) == panelDepth
+}
+panelBlank = extrude(
+  region(
+    segments = [
+      panelProfile.bottom,
+      panelProfile.right
+    ],
+    intersectionIndex = -1,
+    direction = CCW,
+  ),
+  length = panelThickness,
+)
+panelRounded = fillet(
+  panelBlank,
+  radius = caseCornerRadius,
+  edges = [
+    {
+      sideFaces = [
+        panelBlank.sketch.tags.bottom,
+        panelBlank.sketch.tags.right
+      ]
+    },
+    {
+      sideFaces = [
+        panelBlank.sketch.tags.right,
+        panelBlank.sketch.tags.top
+      ]
+    },
+    {
+      sideFaces = [
+        panelBlank.sketch.tags.top,
+        panelBlank.sketch.tags.left
+      ]
+    },
+    {
+      sideFaces = [
+        panelBlank.sketch.tags.left,
+        panelBlank.sketch.tags.bottom
+      ]
+    }
+  ],
+)
+hide(panelProfile)
+
+motorAxisPlane = {
+  origin = [motorX, motorY, -1mm],
+  xAxis = [1, 0, 0],
+  yAxis = [0, 1, 0]
+}
+motorAxisProfile = sketch(on = motorAxisPlane) {
+  opening = circle(center = [var 0mm, var 0mm], start = [var 18mm, var 0mm])
+  coincident([opening.center, ORIGIN])
+  diameter(opening) == motorOpeningDiameter
+  horizontal([opening.center, opening.start])
+}
+motorAxisTool = extrude(region(segments = [motorAxisProfile.opening]), length = panelThickness + 2mm)
+panelWithOpening = subtract(panelRounded, tools = motorAxisTool)
+hide(motorAxisProfile)
+
+frontSnaps = patternLinear3d(
+  snapSeed,
+  instances = 2,
+  distance = 2 * snapOffset,
+  axis = X,
+)
+leftSnapPair = patternCircular3d(
+  frontSnaps[0],
+  instances = 2,
+  axis = Z,
+  center = [0mm, 0mm, 0mm],
+)
+rightSnapPair = patternCircular3d(
+  frontSnaps[1],
+  instances = 2,
+  axis = Z,
+  center = [0mm, 0mm, 0mm],
+)
+rearLeftSnap = translate(rightSnapPair[1], x = snapOffset - rearSnapOffset, global = true)
+rearRightSnap = translate(leftSnapPair[1], x = rearSnapOffset - snapOffset, global = true)
+panelWithSnaps = union([
+  panelWithOpening,
+  leftSnapPair[0],
+  rearRightSnap,
+  rightSnapPair[0],
+  rearLeftSnap
+])
+
+playPausePlane = {
+  origin = [
+    playPauseX - (playPauseOpeningSize / 2),
+    playPauseY - (playPauseOpeningSize / 2),
+    -controlSeatDepth
+  ],
+  xAxis = [1, 0, 0],
+  yAxis = [0, 1, 0]
+}
+playPauseProfile = sketch(on = playPausePlane) {
+  bottom = line(start = [var 0mm, var 0mm], end = [var 6.4mm, var 0mm])
+  right = line(start = [var 6.4mm, var 0mm], end = [var 6.4mm, var 6.4mm])
+  top = line(start = [var 6.4mm, var 6.4mm], end = [var 0mm, var 6.4mm])
+  left = line(start = [var 0mm, var 6.4mm], end = [var 0mm, var 0mm])
+  coincident([bottom.end, right.start])
+  coincident([right.end, top.start])
+  coincident([top.end, left.start])
+  coincident([left.end, bottom.start])
+  coincident([bottom.start, ORIGIN])
+  horizontal(bottom)
+  vertical(right)
+  horizontal(top)
+  vertical(left)
+  distance([bottom.start, bottom.end]) == playPauseOpeningSize
+  distance([right.start, right.end]) == playPauseOpeningSize
+}
+playPauseTool = extrude(
+  region(
+    segments = [
+      playPauseProfile.bottom,
+      playPauseProfile.right
+    ],
+    intersectionIndex = -1,
+    direction = CCW,
+  ),
+  length = panelThickness + controlSeatDepth + 1mm,
+)
+hide(playPauseProfile)
+
+volumePlane = {
+  origin = [volumeX, volumeY, -controlSeatDepth],
+  xAxis = [1, 0, 0],
+  yAxis = [0, 1, 0]
+}
+volumeProfile = sketch(on = volumePlane) {
+  shaft = circle(center = [var 0mm, var 0mm], start = [var 3.3mm, var 0mm])
+  coincident([shaft.center, ORIGIN])
+  diameter(shaft) == volumeShaftOpening
+  horizontal([shaft.center, shaft.start])
+}
+volumeTool = extrude(region(segments = [volumeProfile.shaft]), length = panelThickness + controlSeatDepth + 1mm)
+hide(volumeProfile)
+
+flangeReliefPlane = {
+  origin = [playPauseX, playPauseY, -3mm],
+  xAxis = [1, 0, 0],
+  yAxis = [0, 1, 0]
+}
+flangeReliefProfile = sketch(on = flangeReliefPlane) {
+  opening = circle(center = [var 0mm, var 0mm], start = [var 2.8mm, var 0mm])
+  coincident([opening.center, ORIGIN])
+  horizontal([opening.center, opening.start])
+  diameter(opening) == 5.6mm
+}
+flangeRelief = extrude(region(segments = [flangeReliefProfile.opening]), length = 2.3mm)
+hide(flangeReliefProfile)
+
+switchMount = translate(
+  switchPocket,
+  x = playPauseX,
+  y = playPauseY + controlSpacing / 2,
+  global = true,
+)
+volumeMount = translate(
+  volumePocket,
+  x = volumeX,
+  y = volumeY - (controlSpacing / 2),
+  global = true,
+)
+panelWithPockets = union([
+  panelWithSnaps,
+  switchMount,
+  volumeMount
+])
+panelWithHoles = subtract(panelWithPockets, tools = [playPauseTool, volumeTool])
+joystickPlane = {
+  origin = [joystickX, joystickY, -1mm],
+  xAxis = [1, 0, 0],
+  yAxis = [0, 1, 0]
+}
+joystickProfile = sketch(on = joystickPlane) {
+  opening = circle(center = [var 0mm, var 0mm], start = [var 14mm, var 0mm])
+  coincident([opening.center, ORIGIN])
+  horizontal([opening.center, opening.start])
+  diameter(opening) == joystickOpeningDiameter
+}
+joystickTool = extrude(region(segments = [joystickProfile.opening]), length = panelThickness + 2mm)
+panelWithJoystick = subtract(panelWithHoles, tools = [flangeRelief, joystickTool])
+hide(joystickProfile)
+
+// The OLED rests on the lid; only its underside header passes through.
+oledSlotPlane = {
+  origin = [oledX, oledY + oledHeaderOffsetY, -1mm],
+  xAxis = [1, 0, 0],
+  yAxis = [0, 1, 0]
+}
+oledSlotProfile = sketch(on = oledSlotPlane) {
+  front = line(start = [var -9.7mm, var -2mm], end = [var 9.7mm, var -2mm])
+  right = line(start = [var 9.7mm, var -2mm], end = [var 9.7mm, var 2mm])
+  rear = line(start = [var 9.7mm, var 2mm], end = [var -9.7mm, var 2mm])
+  left = line(start = [var -9.7mm, var 2mm], end = [var -9.7mm, var -2mm])
+  coincident([front.end, right.start])
+  coincident([right.end, rear.start])
+  coincident([rear.end, left.start])
+  coincident([left.end, front.start])
+  horizontal(front)
+  vertical(right)
+  horizontal(rear)
+  vertical(left)
+  horizontalDistance([ORIGIN, front.start]) == -oledSlotWidth / 2
+  verticalDistance([ORIGIN, front.start]) == -oledSlotDepth / 2
+  distance([front.start, front.end]) == oledSlotWidth
+  distance([right.start, right.end]) == oledSlotDepth
+}
+oledSlotTool = extrude(
+  region(
+    segments = [
+      oledSlotProfile.front,
+      oledSlotProfile.right
+    ],
+    intersectionIndex = -1,
+    direction = CCW,
+  ),
+  length = panelThickness + 2mm,
+)
+export topPanel = subtract(panelWithJoystick, tools = oledSlotTool)
+hide(oledSlotProfile)

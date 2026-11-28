@@ -1,0 +1,168 @@
+// DJ controller enclosure
+// Low-profile housing with a reference motor and screw-mounted jog wheel.
+@settings(kclVersion = 3.0)
+
+import caseHeight, lidThickness, wallThickness, motorX, motorY from "caseDimensions.kcl"
+import caseBody from "caseBase.kcl"
+import topPanel from "topPanel.kcl"
+import oledBoard, oledGlass, oledHeader from "oledModule.kcl"
+import oledX, oledY from "oledDimensions.kcl"
+import jogWheel, wheelThickness from "jogWheel.kcl"
+import rotorAdapter from "rotorAdapter.kcl"
+import wheelScrew, wheelScrewHeadRecess from "wheelScrew.kcl"
+import motorEnvelope, hubEnvelope from "motorReference.kcl"
+import motorOverallHeight, boltOffset, wheelStandOff, wheelMountRadius, motorMountOffset, panScrewSeatDepth from "wheelCoupling.kcl"
+import panScrew from "panScrew.kcl"
+import playPauseX, volumeX, playPauseY, volumeY, controlSeatDepth, switchActuatorHeight, volumeKnobPanelGap from "controlDimensions.kcl"
+import playPausePlunger, plungerHeight from "playPausePlunger.kcl"
+import playPauseFingerCap, buttonSocketDepth from "playPauseFingerCap.kcl"
+import volumeGripKnob from "volumeGripKnob.kcl"
+import switchHousing, switchCap from "tactileSwitch.kcl"
+import trimpotHousing, trimpotShaft from "volumeTrimpot.kcl"
+base = caseBody
+
+lid = translate(topPanel, z = caseHeight, global = true)
+motorBaseZ = wallThickness
+motorBodyReference = translate(
+  motorEnvelope,
+  x = motorX,
+  y = motorY,
+  z = motorBaseZ,
+  global = true,
+)
+motorLowerReference = translate(
+  hubEnvelope,
+  x = motorX,
+  y = motorY,
+  z = motorBaseZ,
+  global = true,
+)
+wheel = translate(
+  jogWheel,
+  x = motorX,
+  y = motorY,
+  z = motorBaseZ + motorOverallHeight,
+  global = true,
+)
+adapter = translate(
+  rotorAdapter,
+  x = motorX,
+  y = motorY,
+  z = motorBaseZ + motorOverallHeight,
+  global = true,
+)
+motorScrewBlank = clone(wheelScrew)
+wheelScrewSeed = translate(
+  wheelScrew,
+  x = motorX + wheelMountRadius,
+  y = motorY,
+  z = motorBaseZ + motorOverallHeight + wheelStandOff + wheelThickness - wheelScrewHeadRecess,
+  global = true,
+)
+wheelScrews = patternCircular3d(
+  wheelScrewSeed,
+  instances = 4,
+  axis = Z,
+  center = [motorX, motorY, 0mm],
+)
+motorScrewSeed = translate(
+  motorScrewBlank,
+  x = motorX + boltOffset,
+  y = motorY + boltOffset,
+  z = motorBaseZ + motorOverallHeight + wheelStandOff - wheelScrewHeadRecess,
+  global = true,
+)
+motorScrews = patternCircular3d(
+  motorScrewSeed,
+  instances = 4,
+  axis = Z,
+  center = [motorX, motorY, 0mm],
+)
+baseScrewSeed = translate(
+  panScrew,
+  x = motorX + motorMountOffset,
+  y = motorY + motorMountOffset,
+  z = panScrewSeatDepth,
+  global = true,
+)
+baseScrews = patternCircular3d(
+  baseScrewSeed,
+  instances = 4,
+  axis = Z,
+  center = [motorX, motorY, 0mm],
+)
+controlBaseZ = caseHeight - controlSeatDepth
+
+lidTopZ = caseHeight + lidThickness
+installedOledBoard = translate(
+  oledBoard,
+  x = oledX,
+  y = oledY,
+  z = lidTopZ,
+  global = true,
+)
+installedOledGlass = translate(
+  oledGlass,
+  x = oledX,
+  y = oledY,
+  z = lidTopZ,
+  global = true,
+)
+installedOledHeader = translate(
+  oledHeader,
+  x = oledX,
+  y = oledY,
+  z = lidTopZ,
+  global = true,
+)
+plungerBaseZ = controlBaseZ + switchActuatorHeight + 0.15mm
+playPauseSwitch = translate(
+  switchHousing,
+  x = playPauseX,
+  y = playPauseY,
+  z = controlBaseZ,
+  global = true,
+)
+playPauseActuator = translate(
+  switchCap,
+  x = playPauseX,
+  y = playPauseY,
+  z = controlBaseZ,
+  global = true,
+)
+playPauseButton = translate(
+  playPausePlunger,
+  x = playPauseX,
+  y = playPauseY,
+  z = plungerBaseZ,
+  global = true,
+)
+volumeControl = translate(
+  trimpotHousing,
+  x = volumeX,
+  y = volumeY,
+  z = controlBaseZ,
+  global = true,
+)
+volumeKnob = translate(
+  trimpotShaft,
+  x = volumeX,
+  y = volumeY,
+  z = controlBaseZ,
+  global = true,
+)
+buttonCap = translate(
+  playPauseFingerCap,
+  x = playPauseX,
+  y = playPauseY,
+  z = plungerBaseZ + plungerHeight - buttonSocketDepth,
+  global = true,
+)
+
+volumeCap = translate(
+  volumeGripKnob,
+  x = volumeX,
+  y = volumeY,
+  z = lidTopZ + volumeKnobPanelGap,
+  global = true,
+)

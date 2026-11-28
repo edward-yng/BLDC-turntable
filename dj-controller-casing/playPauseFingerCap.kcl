@@ -1,0 +1,29 @@
+// Play/pause finger cap
+// Separate push-on cap with a blind socket for the captive plunger.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+capDiameter = 14mm
+capHeight = 4.5mm
+socketDiameter = 4.18mm
+export buttonSocketDepth = 2.2mm
+
+capProfile = sketch(on = XY) {
+  rim = circle(center = [var 0mm, var 0mm], start = [var 7mm, var 0mm])
+  coincident([rim.center, ORIGIN])
+  horizontal([rim.center, rim.start])
+  diameter(rim) == capDiameter
+}
+capBlank = extrude(region(segments = [capProfile.rim]), length = capHeight)
+hide(capProfile)
+
+socketPlane = offsetPlane(XY, offset = -1mm)
+socketProfile = sketch(on = socketPlane) {
+  bore = circle(center = [var 0mm, var 0mm], start = [var 2.09mm, var 0mm])
+  coincident([bore.center, ORIGIN])
+  horizontal([bore.center, bore.start])
+  diameter(bore) == socketDiameter
+}
+socketTool = extrude(region(segments = [socketProfile.bore]), length = 1mm + buttonSocketDepth)
+hide(socketProfile)
+export playPauseFingerCap = subtract(capBlank, tools = socketTool)
+  |> appearance(color = "#D26242")

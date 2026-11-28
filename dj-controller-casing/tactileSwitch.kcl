@@ -1,0 +1,50 @@
+// Tactile switch reference
+// Nominal housing and assumed actuator protrusion; solder leads omitted.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+import switchActuatorHeight from "controlDimensions.kcl"
+
+housingSize = 6mm
+housingHeight = 5mm
+housingProfile = sketch(on = XY) {
+  front = line(start = [var -3mm, var -3mm], end = [var 3mm, var -3mm])
+  right = line(start = [var 3mm, var -3mm], end = [var 3mm, var 3mm])
+  back = line(start = [var 3mm, var 3mm], end = [var -3mm, var 3mm])
+  left = line(start = [var -3mm, var 3mm], end = [var -3mm, var -3mm])
+  coincident([front.end, right.start])
+  coincident([right.end, back.start])
+  coincident([back.end, left.start])
+  coincident([left.end, front.start])
+  horizontal(front)
+  vertical(right)
+  horizontal(back)
+  vertical(left)
+  horizontalDistance([ORIGIN, front.start]) == -housingSize / 2
+  verticalDistance([ORIGIN, front.start]) == -housingSize / 2
+  distance([front.start, front.end]) == housingSize
+  distance([right.start, right.end]) == housingSize
+}
+export switchHousing = extrude(
+  region(
+    segments = [
+      housingProfile.front,
+      housingProfile.right
+    ],
+    intersectionIndex = -1,
+    direction = CCW,
+  ),
+  length = housingHeight,
+)
+  |> appearance(color = "#34383E")
+hide(housingProfile)
+
+actuatorPlane = offsetPlane(XY, offset = housingHeight)
+actuatorProfile = sketch(on = actuatorPlane) {
+  cap = circle(center = [var 0mm, var 0mm], start = [var 1.7mm, var 0mm])
+  coincident([cap.center, ORIGIN])
+  diameter(cap) == 3.4mm
+  horizontal([cap.center, cap.start])
+}
+export switchCap = extrude(region(segments = [actuatorProfile.cap]), length = switchActuatorHeight - housingHeight)
+  |> appearance(color = "#939BA1")
+hide(actuatorProfile)

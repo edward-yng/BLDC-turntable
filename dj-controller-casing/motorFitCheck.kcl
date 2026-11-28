@@ -1,0 +1,54 @@
+// Motor-to-lid fit check
+// Preview only: reference motor and screw-mounted jog wheel at the lid.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+import caseHeight, wallThickness, motorX, motorY from "caseDimensions.kcl"
+import motorOverallHeight, boltOffset, wheelStandOff, wheelMountRadius from "wheelCoupling.kcl"
+import topPanel from "topPanel.kcl"
+import motorEnvelope, hubEnvelope from "fitCheck.kcl"
+import jogWheel, wheelThickness from "jogWheel.kcl"
+import rotorAdapter from "rotorAdapter.kcl"
+import wheelScrew, wheelScrewHeadRecess from "wheelScrew.kcl"
+
+lid = translate(topPanel, z = caseHeight, global = true)
+wheel = translate(
+  jogWheel,
+  x = motorX,
+  y = motorY,
+  z = wallThickness + motorOverallHeight,
+  global = true,
+)
+adapter = translate(
+  rotorAdapter,
+  x = motorX,
+  y = motorY,
+  z = wallThickness + motorOverallHeight,
+  global = true,
+)
+motorScrewBlank = clone(wheelScrew)
+screwSeed = translate(
+  wheelScrew,
+  x = motorX + wheelMountRadius,
+  y = motorY,
+  z = wallThickness + motorOverallHeight + wheelStandOff + wheelThickness - wheelScrewHeadRecess,
+  global = true,
+)
+motorScrewSeed = translate(
+  motorScrewBlank,
+  x = motorX + boltOffset,
+  y = motorY + boltOffset,
+  z = wallThickness + motorOverallHeight + wheelStandOff - wheelScrewHeadRecess,
+  global = true,
+)
+motorScrews = patternCircular3d(
+  motorScrewSeed,
+  instances = 4,
+  axis = Z,
+  center = [motorX, motorY, 0mm],
+)
+screws = patternCircular3d(
+  screwSeed,
+  instances = 4,
+  axis = Z,
+  center = [motorX, motorY, 0mm],
+)

@@ -1,0 +1,139 @@
+// Portrait OLED reference; its PCB underside is the local mounting plane.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+import oledBoardWidth, oledBoardLength, oledHeaderWidth, oledHeaderDepth, oledHeaderDrop, oledHeaderOffsetY from "oledDimensions.kcl"
+
+pcbThickness = 1mm
+glassWidth = 41.86mm
+glassLength = 73mm
+// Front projection is a simplified envelope; rear components are not modeled.
+glassThickness = 3.5mm
+
+pcbProfile = sketch(on = XY) {
+  front = line(start = [var -13.75mm, var -41mm], end = [var 13.75mm, var -41mm])
+  right = line(start = [var 13.75mm, var -41mm], end = [var 13.75mm, var 41mm])
+  rear = line(start = [var 13.75mm, var 41mm], end = [var -13.75mm, var 41mm])
+  left = line(start = [var -13.75mm, var 41mm], end = [var -13.75mm, var -41mm])
+  coincident([front.end, right.start])
+  coincident([right.end, rear.start])
+  coincident([rear.end, left.start])
+  coincident([left.end, front.start])
+  horizontal(front)
+  vertical(right)
+  horizontal(rear)
+  vertical(left)
+  horizontalDistance([ORIGIN, front.start]) == -oledBoardWidth / 2
+  verticalDistance([ORIGIN, front.start]) == -oledBoardLength / 2
+  distance([front.start, front.end]) == oledBoardWidth
+  distance([right.start, right.end]) == oledBoardLength
+}
+oledBoardBlank = extrude(region(segments = [pcbProfile.front, pcbProfile.right], intersectionIndex = -1, direction = CCW), length = pcbThickness)
+hide(pcbProfile)
+
+pcbMountInset = 2.5mm
+pcbMountPitchX = oledBoardWidth - (2 * pcbMountInset)
+pcbMountPitchY = oledBoardLength - (2 * pcbMountInset)
+pcbMountPlane = {
+  origin = [
+    -pcbMountPitchX / 2,
+    -pcbMountPitchY / 2,
+    -1mm
+  ],
+  xAxis = [1, 0, 0],
+  yAxis = [0, 1, 0]
+}
+pcbMountProfile = sketch(on = pcbMountPlane) {
+  bore = circle(center = [var 0mm, var 0mm], start = [var 1.6mm, var 0mm])
+  coincident([bore.center, ORIGIN])
+  horizontal([bore.center, bore.start])
+  diameter(bore) == 3.2mm
+}
+pcbMountTool = extrude(region(segments = [pcbMountProfile.bore]), length = pcbThickness + 2mm)
+pcbMountFront = patternLinear3d(
+  pcbMountTool,
+  instances = 2,
+  distance = pcbMountPitchX,
+  axis = X,
+)
+pcbMountRearLeft = translate(clone(pcbMountFront[0]), y = pcbMountPitchY, global = true)
+pcbMountRearRight = translate(clone(pcbMountFront[1]), y = pcbMountPitchY, global = true)
+export oledBoard = subtract(
+  oledBoardBlank,
+  tools = [
+    pcbMountFront[0],
+    pcbMountFront[1],
+    pcbMountRearLeft,
+    pcbMountRearRight
+  ],
+)
+  |> appearance(color = "#24383A")
+hide(pcbMountProfile)
+
+glassPlane = {
+  origin = [0mm, 0mm, pcbThickness],
+  xAxis = [1, 0, 0],
+  yAxis = [0, 1, 0]
+}
+glassProfile = sketch(on = glassPlane) {
+  front = line(start = [var -12.75mm, var -36mm], end = [var 12.75mm, var -36mm])
+  right = line(start = [var 12.75mm, var -36mm], end = [var 12.75mm, var 36mm])
+  rear = line(start = [var 12.75mm, var 36mm], end = [var -12.75mm, var 36mm])
+  left = line(start = [var -12.75mm, var 36mm], end = [var -12.75mm, var -36mm])
+  coincident([front.end, right.start])
+  coincident([right.end, rear.start])
+  coincident([rear.end, left.start])
+  coincident([left.end, front.start])
+  horizontal(front)
+  vertical(right)
+  horizontal(rear)
+  vertical(left)
+  horizontalDistance([ORIGIN, front.start]) == -glassWidth / 2
+  verticalDistance([ORIGIN, front.start]) == -glassLength / 2
+  distance([front.start, front.end]) == glassWidth
+  distance([right.start, right.end]) == glassLength
+}
+export oledGlass = extrude(region(segments = [glassProfile.front, glassProfile.right], intersectionIndex = -1, direction = CCW), length = glassThickness)
+  |> appearance(color = "#181D29")
+hide(glassProfile)
+
+// Assumed underside socket housing for the outer row only; contacts omitted.
+headerPlane = {
+  origin = [
+    0mm,
+    oledHeaderOffsetY,
+    -oledHeaderDrop
+  ],
+  xAxis = [1, 0, 0],
+  yAxis = [0, 1, 0]
+}
+headerProfile = sketch(on = headerPlane) {
+  front = line(start = [var -8.89mm, var -1.27mm], end = [var 8.89mm, var -1.27mm])
+  right = line(start = [var 8.89mm, var -1.27mm], end = [var 8.89mm, var 1.27mm])
+  rear = line(start = [var 8.89mm, var 1.27mm], end = [var -8.89mm, var 1.27mm])
+  left = line(start = [var -8.89mm, var 1.27mm], end = [var -8.89mm, var -1.27mm])
+  coincident([front.end, right.start])
+  coincident([right.end, rear.start])
+  coincident([rear.end, left.start])
+  coincident([left.end, front.start])
+  horizontal(front)
+  vertical(right)
+  horizontal(rear)
+  vertical(left)
+  horizontalDistance([ORIGIN, front.start]) == -oledHeaderWidth / 2
+  verticalDistance([ORIGIN, front.start]) == -oledHeaderDepth / 2
+  distance([front.start, front.end]) == oledHeaderWidth
+  distance([right.start, right.end]) == oledHeaderDepth
+}
+export oledHeader = extrude(
+  region(
+    segments = [
+      headerProfile.front,
+      headerProfile.right
+    ],
+    intersectionIndex = -1,
+    direction = CCW,
+  ),
+  length = oledHeaderDrop,
+)
+  |> appearance(color = "#37313B")
+hide(headerProfile)

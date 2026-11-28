@@ -1,0 +1,79 @@
+// Motor and encoder reference envelope
+// Simplified 30 mm stack and provisional rotor and mounting bores.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+import motorOverallHeight, boltOffset, rotorBoreReference, rotorBoreDepth, motorMountOffset, motorMountBoreDepth from "wheelCoupling.kcl"
+
+motorDiameter = 34.5mm
+motorHubHeight = 4.5mm
+motorBodyHeight = motorOverallHeight - motorHubHeight
+
+motorSketch = sketch(on = offsetPlane(XY, offset = motorHubHeight)) {
+  body = circle(center = [var 0mm, var 0mm], start = [var 17.25mm, var 0mm])
+  coincident([body.center, ORIGIN])
+  diameter(body) == motorDiameter
+  horizontal([body.center, body.start])
+}
+motorBlank = extrude(region(segments = [motorSketch.body]), length = motorBodyHeight)
+hide(motorSketch)
+
+rotorBorePlane = {
+  origin = [
+    boltOffset,
+    boltOffset,
+    motorOverallHeight - rotorBoreDepth
+  ],
+  xAxis = [1, 0, 0],
+  yAxis = [0, 1, 0]
+}
+rotorBoreProfile = sketch(on = rotorBorePlane) {
+  bore = circle(center = [var 0mm, var 0mm], start = [var 1.025mm, var 0mm])
+  coincident([bore.center, ORIGIN])
+  horizontal([bore.center, bore.start])
+  diameter(bore) == rotorBoreReference
+}
+rotorBoreSeed = extrude(region(segments = [rotorBoreProfile.bore]), length = rotorBoreDepth + 1mm)
+rotorBoreTools = patternCircular3d(
+  rotorBoreSeed,
+  instances = 4,
+  axis = Z,
+  center = [0mm, 0mm, 0mm],
+)
+export motorEnvelope = subtract(motorBlank, tools = rotorBoreTools)
+  |> appearance(color = "#bdbdbd")
+hide(rotorBoreProfile)
+
+hubSketch = sketch(on = XY) {
+  hub = circle(center = [var 0mm, var 0mm], start = [var 11mm, var 0mm])
+  coincident([hub.center, ORIGIN])
+  diameter(hub) == 22mm
+  horizontal([hub.center, hub.start])
+}
+hubBlank = extrude(region(segments = [hubSketch.hub]), length = motorHubHeight)
+hide(hubSketch)
+
+mountBorePlane = {
+  origin = [
+    motorMountOffset,
+    motorMountOffset,
+    -1mm
+  ],
+  xAxis = [1, 0, 0],
+  yAxis = [0, 1, 0]
+}
+mountBoreProfile = sketch(on = mountBorePlane) {
+  bore = circle(center = [var 0mm, var 0mm], start = [var 1.025mm, var 0mm])
+  coincident([bore.center, ORIGIN])
+  horizontal([bore.center, bore.start])
+  diameter(bore) == rotorBoreReference
+}
+mountBoreSeed = extrude(region(segments = [mountBoreProfile.bore]), length = motorMountBoreDepth + 1mm)
+mountBoreTools = patternCircular3d(
+  mountBoreSeed,
+  instances = 4,
+  axis = Z,
+  center = [0mm, 0mm, 0mm],
+)
+export hubEnvelope = subtract(hubBlank, tools = mountBoreTools)
+  |> appearance(color = "#bdbdbd")
+hide(mountBoreProfile)

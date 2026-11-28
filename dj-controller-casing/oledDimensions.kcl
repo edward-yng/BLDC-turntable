@@ -1,0 +1,18 @@
+// Portrait OLED interface from the supplied 128 x 64 outline drawing.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+// Shift inward so the wider PCB stays 1.5 mm inside the lid's right edge.
+export oledX = 69.7mm
+export oledBoardWidth = 47.6mm
+export oledBoardLength = 86mm
+// The drawing shows two eight-position rows. Only the outer row passes
+// through the lid. Set the station to leave clearance at the joystick cutout.
+export oledHeaderOffsetY = -oledBoardLength / 2 + 1.51mm
+export oledY = -56mm - oledHeaderOffsetY
+export oledHeaderPinCount = 8
+export oledHeaderPitch = 2.54mm
+export oledHeaderWidth = oledHeaderPinCount * oledHeaderPitch
+export oledHeaderDepth = 2.54mm
+export oledHeaderDrop = 6mm
+export oledSlotWidth = oledHeaderWidth + 1.62mm
+export oledSlotDepth = oledHeaderDepth + 1.46mm

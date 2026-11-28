@@ -1,0 +1,58 @@
+// DJ jog wheel
+// Low-profile wheel with four top-access flat-head screw seats.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+import wheelMountRadius, wheelStandOff, wheelScrewClearance, wheelScrewSinkDiameter from "wheelCoupling.kcl"
+
+wheelDiameter = 100mm
+export wheelThickness = 3mm
+
+wheelProfile = sketch(on = offsetPlane(XY, offset = wheelStandOff)) {
+  rim = circle(center = [var 0mm, var 0mm], start = [var 40mm, var 0mm])
+  coincident([rim.center, ORIGIN])
+  horizontal([rim.center, rim.start])
+  diameter(rim) == wheelDiameter
+}
+wheelBlank = extrude(region(segments = [wheelProfile.rim]), length = wheelThickness)
+hide(wheelProfile)
+
+seatPlane = {
+  origin = [
+    wheelMountRadius,
+    0mm,
+    wheelStandOff + wheelThickness + 1mm
+  ],
+  xAxis = [1, 0, 0],
+  yAxis = [0, 0, -1]
+}
+seatProfile = sketch(on = seatPlane) {
+  entry = line(start = [var 0mm, var 0mm], end = [var 3.6mm, var 0mm])
+  taper = line(start = [var 3.6mm, var 0mm], end = [var 1.4mm, var 2.2mm])
+  bore = line(start = [var 1.4mm, var 2.2mm], end = [var 1.4mm, var 5mm])
+  exit = line(start = [var 1.4mm, var 5mm], end = [var 0mm, var 5mm])
+  axis = line(start = [var 0mm, var 5mm], end = [var 0mm, var 0mm])
+  coincident([entry.end, taper.start])
+  coincident([taper.end, bore.start])
+  coincident([bore.end, exit.start])
+  coincident([exit.end, axis.start])
+  coincident([axis.end, entry.start])
+  coincident([entry.start, ORIGIN])
+  horizontal(entry)
+  vertical(bore)
+  horizontal(exit)
+  vertical(axis)
+  horizontalDistance([ORIGIN, entry.end]) == wheelScrewSinkDiameter / 2 + 1mm
+  horizontalDistance([ORIGIN, taper.end]) == wheelScrewClearance / 2
+  verticalDistance([ORIGIN, taper.end]) == 1mm + (wheelScrewSinkDiameter - wheelScrewClearance) / 2
+  verticalDistance([ORIGIN, bore.end]) == wheelThickness + 2mm
+}
+seatTool = revolve(region(segments = [seatProfile.entry, seatProfile.taper], intersectionIndex = -1, direction = CCW), axis = Y)
+seatTools = patternCircular3d(
+  seatTool,
+  instances = 4,
+  axis = Z,
+  center = [0mm, 0mm, 0mm],
+)
+export jogWheel = subtract(wheelBlank, tools = seatTools)
+  |> appearance(color = "#8193a5")
+hide(seatProfile)
