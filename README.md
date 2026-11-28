@@ -23,11 +23,8 @@ The enclosure is CADed using AI assisted CAD tool Zoo Design, dimentions are bel
 - display uses [U8G2 display driver Library](https://github.com/olikraus/u8g2)
 - Buffering SD-card samples before DAC output can help keep audio playback continuous while other tasks run.
 
-Bluetooth streaming using built in esp-32 wifi module are possible future extensions
-
-## 3D CAD
-
-
+Bluetooth streaming using built in esp-32 wifi module are possible future extensions.
+Further controls can include joystick modeul to control playback speed.
 
 ## Parts and references
 
