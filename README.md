@@ -14,7 +14,7 @@ The enclosure is CADed using AI assisted CAD tool Zoo Design, dimentions are bel
 - Scratch or control playback using the motorized knob.
 - Play audio through a speaker.
 
-## [Processing and improvements](#processing-and-improvements)
+## Processing and improvements
 
 - Run the motor-control loop on one of the Fruit Jam's two cores.
 - Uses the SimpleFoc Arduino Library to drive the motor, and enable feedback control with the AS5600 magnetic sensor
