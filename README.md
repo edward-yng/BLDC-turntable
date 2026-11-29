@@ -8,11 +8,12 @@ The enclosure is CADed using AI assisted CAD tool Zoo Design, dimentions are bel
 
 ## Features
 
-- Play WAV audio from a memory card.
+- Outputs WAV audio from a memory card.
 - Buffer samples read from the SD card, then streamed to the onboard DAC.
-- Adjust volume with a potentiometer.
+- Volume adjustment with a potentiometer.
+- Button to skip songs in the playlist.
 - Scratch or control playback using the motorized knob.
-- Play audio through a speaker.
+- Monochrome OLED Screen to display waveform at the playhead.
 
 ## Processing and improvements
 
@@ -24,7 +25,11 @@ The enclosure is CADed using AI assisted CAD tool Zoo Design, dimentions are bel
 - Buffering SD-card samples before DAC output can help keep audio playback continuous while other tasks run.
 
 Bluetooth streaming using built in esp-32 wifi module are possible future extensions.
-Further controls can include joystick modeul to control playback speed.
+Further controls can include joystick module to control playback speed.
+
+## 3D CAD
+
+![DJ controller casing thumbnail](./dj-controller-casing/thumbnail.png)
 
 ## Parts and references
 
