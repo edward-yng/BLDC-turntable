@@ -1,4 +1,4 @@
- # ECE 5 Project: Mini DJ Controller
+ # ECE Project: Mini DJ Controller
 
 ## Overview
 
